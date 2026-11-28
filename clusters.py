@@ -3,19 +3,19 @@ import matplotlib.pyplot as plt
 from sklearn.cluster import KMeans
 
 mart = pd.read_parquet("dados/mart_internacoes_regiao_2025.parquet")
+
+# cada cidade vira uma linha de percentuais por grupo de doença (21 x 22).
+# normalize="index" divide pelo total da cidade, senão Aiuruoca (616) engoliria as pequenas
 perfil = pd.crosstab(mart["MUNIC_RES"], mart["CID_LETRA"], normalize="index") * 100
 
-# lista para guardar o SSE de cada K
+# roda de K=1 a 8 e guarda o SSE de cada um, para achar o joelho
 sse = []
-
-# para cada K de 1 a 8, o K-means agrupa as 21 cidades e guarda o SSE
 for k in range(1, 9):
     modelo = KMeans(n_clusters=k, n_init=10, random_state=42)
     modelo.fit(perfil)
     sse.append(modelo.inertia_)
     print(f"K={k}: SSE={modelo.inertia_:.1f}")
 
-# gráfico para achar o joelho
 plt.plot(range(1, 9), sse, marker="o")
 plt.xlabel("K (número de grupos)")
 plt.ylabel("SSE")
@@ -33,16 +33,19 @@ nomes = {
     "313780": "Lambari", "314760": "Passa Quatro",
 }
 
+
 def testar(k):
     modelo = KMeans(n_clusters=k, n_init=10, random_state=42)
     grupos = modelo.fit_predict(perfil)
+
     print(f"\n===== K = {k} =====")
     for g in range(k):
         cidades = perfil.index[grupos == g]
+        # os 3 grupos de doença mais comuns da média do cluster
         media = perfil.loc[cidades].mean().sort_values(ascending=False).head(3)
         print(f"\nGrupo {g}: {', '.join(nomes.get(c, c) for c in cidades)}")
         print("  Mais comuns:", ", ".join(f"{letra} {valor:.1f}%" for letra, valor in media.items()))
 
+
+# K=5: no joelho ficou entre 4 e 5; o 5 separa melhor o grupo grande
 testar(5)
-
-
