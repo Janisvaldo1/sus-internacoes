@@ -39,6 +39,7 @@ for mes in range(1, 13):
 
 todas = pd.concat(partes)
 contagem = todas.value_counts()
+print(contagem.head(25))        
 print(f"\nTotal no hospital de Aiuruoca em 2025: {len(todas)}")
 
 # A região: cidades com 5 ou mais internações no hospital no ano

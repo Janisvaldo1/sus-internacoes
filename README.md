@@ -97,3 +97,29 @@ Os dois scripts podem rodar mais de uma vez sem problema: arquivos que já exist
 | Perfil das cidades | II | Porcentagem de cada grupo do CID por cidade | — | ✅ | Tabela de 21 cidades × 22 grupos do CID em porcentagem; destaques: Santa Rita do Jacutinga 31% respiratório, Jesuânia 15,9% partos |
 | K-means | II | Escolher o K pelo joelho do SSE e agrupar as 21 cidades | — | ✅ | 
 | K-means e escolha do K pelo joelho (`clusters.py`) | II / V | ✅ | Joelho entre K = 4 e 5; escolhido K = 5 por separar melhor. Dois perfis (respiratório e circulatório) e três cidades atípicas |
+
+## Colunas principais do mart
+
+| Coluna | O que é | Cuidado |
+|---|---|---|
+| `MUNIC_RES` | Município onde o paciente **mora** | 6 dígitos (Aiuruoca = `310120`) |
+| `MUNIC_MOV` | Município do **hospital** que internou | Não confundir com `MUNIC_RES` |
+| `CNES` | Código do hospital (Aiuruoca = `2760681`) | |
+| `DIAG_PRINC` | Diagnóstico principal (CID-10, sem ponto) | Muito detalhado; para agrupar, usar `CID_LETRA` |
+| `CID_LETRA` | Primeira letra do CID (grupo da doença) | Criada por nós; aproximação do capítulo |
+| `DT_INTER` | Data em que o paciente **entrou** | Usar esta para análise por mês |
+| `MES_CMPT` / `ANO_CMPT` | Mês e ano em que o hospital **cobrou** | Não é o mês da internação |
+| `DIAS_PERM` | Dias que o paciente ficou internado | |
+| `VAL_TOT` | Valor total pago pelo SUS | Há internações com valor zero |
+| `IDADE` + `COD_IDADE` | Idade e a unidade dela (dias, meses ou anos) | Usar sempre as duas juntas |
+| `MORTE` | Se a internação terminou em óbito | Base para a Unidade IV |
+
+## Que pergunta cada grupo de colunas responde
+
+| Pergunta | Colunas |
+|---|---|
+| De onde vêm os pacientes de um hospital? | `MUNIC_MOV` para filtrar, `MUNIC_RES` para contar |
+| Do que os moradores de uma cidade são internados? | `MUNIC_RES` para filtrar, `CID_LETRA` para contar |
+| Quais internações foram longas ou caras? | `DIAS_PERM`, `VAL_TOT` |
+| Alguma doença aumenta em certa época do ano? | `DT_INTER` (mês), `CID_LETRA` |
+| Quais internações terminam em óbito? | `MORTE`, `IDADE`, `CID_LETRA`, `DIAS_PERM` |
