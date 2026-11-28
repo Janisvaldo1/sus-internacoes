@@ -20,7 +20,7 @@ plt.plot(range(1, 9), sse, marker="o")
 plt.xlabel("K (número de grupos)")
 plt.ylabel("SSE")
 plt.title("Método do joelho")
-# plt.show()
+plt.show()
 
 nomes = {
     "310120": "Aiuruoca", "311480": "Carvalhos", "313850": "Liberdade",
@@ -43,6 +43,6 @@ def testar(k):
         print(f"\nGrupo {g}: {', '.join(nomes.get(c, c) for c in cidades)}")
         print("  Mais comuns:", ", ".join(f"{letra} {valor:.1f}%" for letra, valor in media.items()))
 
-testar(4)
 testar(5)
+
 
