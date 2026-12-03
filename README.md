@@ -20,6 +20,24 @@ As que mais mandaram pacientes, depois de Aiuruoca: Carvalhos (317), Liberdade (
 ## Arquitetura
 
 ```mermaid
+flowchart TB
+    A["<b>Fonte</b><br/>DATASUS / SIH<br/>servidor FTP (Data Warehouse)"]
+    B["<b>Staging</b><br/>dados/*.dbc"]
+    C["<b>Staging</b><br/>dados/*.dbf"]
+    D[("<b>Data mart</b><br/>mart_internacoes_regiao_2025.parquet")]
+    E["Outliers e K-means"]
+    F["Árvore de decisão"]
+    G["Interpretação"]
+
+    A -->|"E: extrair.py"| B
+    B -->|"T: transformar.py<br/>.dbc para .dbf"| C
+    C -->|"T: seleção da região,<br/>integração dos 12 meses,<br/>grupo do CID"| D
+    D --> E
+    D --> F
+    E --> G
+    F --> G
+```
+
 | Etapa | Arquivo / script | Conceito | Por que assim |
 |---|---|---|---|
 | Fonte | Servidor FTP do DATASUS | Data Warehouse | Dado público, já organizado pelo governo |
@@ -28,7 +46,6 @@ As que mais mandaram pacientes, depois de Aiuruoca: Carvalhos (317), Liberdade (
 | Seleção | (nome do script) | KDD: seleção | Região = 21 cidades com 5+ internações no hospital de Aiuruoca |
 | Data mart | `mart_internacoes_regiao_2025.parquet` | Data mart | Um arquivo só, pronto para mineração |
 | Mineração | notebooks | KDD: mineração | Outliers, K-means e árvore de decisão |
-```
 
 - **Fonte (Data Warehouse):** o SIH/SUS, publicado pelo DATASUS. Cada linha é uma AIH (Autorização de Internação Hospitalar), ou seja, uma internação paga pelo SUS.
 - **Staging:** a pasta `dados/`, com os arquivos brutos de Minas Gerais, um por mês.
