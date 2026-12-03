@@ -43,13 +43,11 @@ flowchart TB
 | Fonte | Servidor FTP do DATASUS | Data Warehouse | Dado público, já organizado pelo governo |
 | Extração | `extrair.py` | ETL (E) | Baixa os arquivos brutos mensais |
 | Transformação | `transformar.py` | ETL (T) | Converte `.dbc` em `.dbf` para o Python ler |
-| Seleção | (nome do script) | KDD: seleção | Região = 21 cidades com 5+ internações no hospital de Aiuruoca |
+| Seleção | `transformar.py` | KDD: seleção | Região = 21 cidades com 5+ internações no hospital de Aiuruoca |
 | Data mart | `mart_internacoes_regiao_2025.parquet` | Data mart | Um arquivo só, pronto para mineração |
-| Mineração | notebooks | KDD: mineração | Outliers, K-means e árvore de decisão |
+| Mineração | `clusters.py`, `arvore.py` | KDD: mineração | Outliers, K-means e árvore de decisão |
 
 - **Fonte (Data Warehouse):** o SIH/SUS, publicado pelo DATASUS. Cada linha é uma AIH (Autorização de Internação Hospitalar), ou seja, uma internação paga pelo SUS.
-- **Staging:** a pasta `dados/`, com os arquivos brutos de Minas Gerais, um por mês.
-- **ETL:** os scripts `extrair.py` e `transformar.py`.
 - **Data mart:** um arquivo Parquet só com a região e o ano de 2025, pronto para as análises. São 18.862 internações de moradores das 21 cidades, com 115 colunas; 2.163 delas foram no hospital de Aiuruoca.
 
 ## Decisões do projeto
@@ -93,10 +91,12 @@ Os dois scripts podem rodar mais de uma vez sem problema: arquivos que já exist
 
 ## Próximos passos
 
-- [ ] Detecção de outliers em dias de internação e valor (quartis / IQR)
-- [ ] K-means agrupando as cidades pelo perfil de internação
-- [ ] Árvore de decisão para óbito na internação
-- [ ] Juntar os nomes dos municípios e as descrições da CID-10
+- [x] Árvore de decisão para óbito na internação
+- [x] K-means agrupando as cidades pelo perfil de internação
+- [x] Outliers em dias de internação (quartis / IQR)
+- [x] Outliers no valor da internação
+- [ ] Descrição da CID-10 nos diagnósticos
+- [ ] Testar a árvore treinada em 2025 com dados de 2026
 
 ## Progresso
 
@@ -107,13 +107,11 @@ Os dois scripts podem rodar mais de uma vez sem problema: arquivos que já exist
 | Seleção da região | I | Cidades com 5+ internações no hospital de Aiuruoca | 21 cidades (98% do movimento) | ✅ |
 | Integração e carga | I | Junta os 12 meses e salva o data mart | 18.862 internações, 115 colunas | ✅ |
 | Validação | I | Totais mensais conferidos com o TabNet | Bateu mês a mês (2.200) | ✅ |
-
 | Outliers dos meses | II | Quartis nos 12 meses do hospital | Nenhum mês fora do padrão | ✅ |
 | Outliers de dias | II | Quartis em `DIAS_PERM` | Limite 11 dias; 1.189 internações longas (6,3%), mais respiratórias; as mais longas em Juiz de Fora e BH | ✅ |
-| Outliers no valor pago (`VAL_TOT`) | II | ✅ | Limite de R$ 2.138; 2.956 internações caras (15,7%), coração no topo e câncer em segundo; caro não é o mesmo que longo |
-| Perfil das cidades | II | Porcentagem de cada grupo do CID por cidade | — | ✅ | Tabela de 21 cidades × 22 grupos do CID em porcentagem; destaques: Santa Rita do Jacutinga 31% respiratório, Jesuânia 15,9% partos |
-| K-means | II | Escolher o K pelo joelho do SSE e agrupar as 21 cidades | — | ✅ | 
-| K-means e escolha do K pelo joelho (`clusters.py`) | II / V | ✅ | Joelho entre K = 4 e 5; escolhido K = 5 por separar melhor. Dois perfis (respiratório e circulatório) e três cidades atípicas |
+| Outliers no valor pago | II | Quartis em `VAL_TOT` | Limite de R$ 2.138; 2.956 internações caras (15,7%), coração no topo e câncer em segundo; caro não é o mesmo que longo | ✅ |
+| Árvore de decisão | IV | Treino da árvore para óbito na internação (`arvore.py`) | Profundidade 6 e `class_weight` balanceado; sensibilidade de 62,8% em 2025 | ✅ |
+| K-means | II / V | Escolha do K pelo joelho do SSE e agrupamento das 21 cidades (`clusters.py`) | Joelho entre K = 4 e 5; escolhido K = 5 por separar melhor. Dois perfis (respiratório e circulatório) e três cidades atípicas | ✅ |
 
 ## Colunas principais do mart
 
