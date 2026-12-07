@@ -1,4 +1,6 @@
 import pandas as pd
+from pathlib import Path
+Path("powerbi").mkdir(exist_ok=True)
 
 mart = pd.read_parquet("dados/mart_internacoes_regiao_2025.parquet")
 
@@ -49,3 +51,13 @@ perfil = pd.crosstab(mart["MUNIC_RES"], mart["CID_LETRA"], normalize="index") * 
 print(perfil.round(1))
 print(perfil.shape)
 
+
+# Power BI
+colunas_powerbi = ["DIAS_PERM", "DIAG_PRINC", "IDADE", "MUNIC_RES", "MUNIC_MOV", "VAL_TOT", "CID_LETRA"]
+tabela_powerbi = internacao_maior[colunas_powerbi]
+tabela_powerbi = tabela_powerbi.rename(columns={"VAL_TOT": "valor_total", "DIAS_PERM": "dias_permanencia", "DIAG_PRINC": "diagnostico_principal", "CID_LETRA": "grupo_cid", "IDADE": "idade", "MUNIC_RES": "municipio_residencia", "MUNIC_MOV": "municipio_atendimento"})
+print(tabela_powerbi.head())
+print(tabela_powerbi.shape)
+
+Path("powerbi").mkdir(exist_ok=True)
+tabela_powerbi.to_parquet("powerbi/internacoes_mais_caras", index=False)
