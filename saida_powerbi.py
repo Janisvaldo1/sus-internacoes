@@ -3,9 +3,11 @@ from pathlib import Path
 
 mart = pd.read_parquet("dados/mart_internacoes_regiao_2025.parquet")
 
+mart_normais = mart[mart["IDENT"] == "1"]
+print(len(mart), len(mart_normais))
 # 2. escolher as colunas
 colunas_powerbi = ["DIAS_PERM", "DIAG_PRINC", "IDADE", "MUNIC_RES", "MUNIC_MOV", "VAL_TOT", "CID_LETRA"]
-tabela_powerbi = mart[colunas_powerbi]
+tabela_powerbi = mart_normais[colunas_powerbi]
 
 # 3. renomear
 tabela_powerbi = tabela_powerbi.rename(columns={
